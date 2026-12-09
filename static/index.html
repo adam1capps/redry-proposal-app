@@ -2729,7 +2729,9 @@ function App() {
         }
         if(ventFile) setVentMapUrl(`${API}/api/proposal/${id}/ventmap`);
         if(cfg.leaseType === "roofmri") {
-          const n = (cfg.scanAddresses||[]).length;
+          // One URL per overhead actually uploaded, not per address: a
+          // proposal with no overheads must not render an empty Exhibit A.
+          const n = Array.isArray(cfg._overheadFiles) ? cfg._overheadFiles.length : (cfg._ventMapFilename ? 1 : 0);
           setMriImageUrls(Array.from({length:n},(_,i)=>`${API}/api/proposal/${id}/ventmap/${i}`));
         }
         setAuthed(true);
