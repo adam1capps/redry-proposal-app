@@ -2252,16 +2252,20 @@ def _mri_build(config, logo_path, image_paths, client_facing):
             + pay_line, style_small))
         story.append(Spacer(1, 10))
 
-    # 4. Drying option
-    story.append(Paragraph(("4." if not client_facing else "3.") + " If the Roof Is Wet", style_section_head))
-    story.append(orange_rule()); story.append(Spacer(1, 6))
-    story.append(Paragraph(
-        "A scan that finds moisture does not automatically mean tear-off. ReDry manufactures a solar-powered "
-        "vent system that dries trapped moisture out of the insulation in place, without removing the membrane. "
-        "Because the scan quantifies the wet area in square feet, it is the input a drying scope needs &mdash; and on "
-        "request we will provide a ReDry drying proposal alongside your report, at no additional cost. "
-        "Drying is an option, not an obligation, and it is quoted separately.", style_body))
-    story.append(Spacer(1, 10))
+    # 4. Drying option -- only when the builder's drying-bid box is on,
+    # matching the web view. Section numbers below shift up when it is off.
+    n = 4 if not client_facing else 3
+    if config.get("includeRedryBid", True) is not False:
+        story.append(Paragraph(f"{n}." + " If the Roof Is Wet", style_section_head))
+        story.append(orange_rule()); story.append(Spacer(1, 6))
+        story.append(Paragraph(
+            "A scan that finds moisture does not automatically mean tear-off. ReDry manufactures a solar-powered "
+            "vent system that dries trapped moisture out of the insulation in place, without removing the membrane. "
+            "Because the scan quantifies the wet area in square feet, it is the input a drying scope needs &mdash; and on "
+            "request we will provide a ReDry drying proposal alongside your report, at no additional cost. "
+            "Drying is an option, not an obligation, and it is quoted separately.", style_body))
+        story.append(Spacer(1, 10))
+        n += 1
 
     # 5. Access
     access = config.get("roofAccess", "")
@@ -2271,7 +2275,7 @@ def _mri_build(config, logo_path, image_paths, client_facing):
                   "similar). Client is responsible for making that access available at the scheduled time.",
     }.get(access)
     if access_line:
-        story.append(Paragraph(("5." if not client_facing else "4.") + " Roof Access", style_section_head))
+        story.append(Paragraph(f"{n}. Roof Access", style_section_head))
         story.append(orange_rule()); story.append(Spacer(1, 6))
         story.append(Paragraph(access_line, style_body))
         for label, key in (("Known hazards", "knownHazards"),
