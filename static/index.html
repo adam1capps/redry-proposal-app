@@ -305,6 +305,31 @@ const MRI_TERMS = [
   ["Payment", "Payment is due in full prior to the inspection. Scheduling is confirmed on receipt of payment; ReDry will not mobilize to the roof before the invoice is settled."],
   ["Limitation of Liability", "ReDry LLC shall not be liable for any errors, omissions, or inaccuracies in the findings as presented in the report. ReDry LLC disclaims liability for any direct, indirect, incidental, or consequential damages arising from the use of the report for any purpose beyond its intended informational use. Use of the report constitutes acceptance of the conditions and limitations outlined herein."],
 ];
+// Terms for a scan sold to a contractor on a job site. Selected per proposal
+// with form.mriTermsPreset === "contractor". Mirror of proposal_generator.py
+// MRI_TERMS_CONTRACTOR -- change both together.
+const MRI_TERMS_CONTRACTOR = [
+  ["Definitions", "\"ReDry\" means ReDry, LLC. \"Client\" means the company named in the TO block of this proposal. \"Owner\" means the owner of the building or project on which the scanned roof sits. \"Job\" means the Roof MRI scan, the Report, and all related work described in this proposal. \"Report\" means the written moisture report ReDry delivers for the Job. \"Scan Fee\" means the fee stated in this proposal for the Job."],
+  ["Scope of Inspection", "The methods used for this inspection do not allow a complete and exhaustive investigation of every condition that may affect the roofing system. The findings are based on moisture levels observed at the time of inspection and are limited to the specific areas tested. The scan covers only the roof areas Client makes available on the scan date. The Scan Fee is fixed and is not reduced for areas Client does not make available."],
+  ["No Diagnostic Claims", "The Report is not a diagnostic tool for structural or other deficiencies in the roofing system and should not be the sole basis for any repair or maintenance decision. ReDry does not claim that the Report identifies every area of moisture or every related concern in the roofing system."],
+  ["Further Testing", "If the Report will be used for repair, renovation, or other decisions, ReDry strongly recommends further evaluation by a qualified professional in moisture diagnostics and roofing systems. That evaluation may include destructive testing or other methods not used in this inspection."],
+  ["Exclusions", "The Job does not include any gravimetric readings. Any core samples must be taken on site by Client."],
+  ["Authorization for Physical Confirmation", "Client authorizes ReDry to make small pin-probe penetrations of the roof membrane at calibration locations to physically confirm subsurface moisture, and to seal each penetration with silicone sealant on completion. No cores are cut. Client confirms that these penetrations are permitted under the roof system manufacturer's warranty and the Owner's requirements. Client is responsible for any warranty inspection or repair of those penetrations."],
+  ["Leaks", "Any leaks are solely Client's responsibility to address."],
+  ["Roof Access and Site Conditions", "Client will provide ReDry with its PPE requirements list and a site manager escort for all on-roof work. Client shall provide accurate roof square footage; disclose known roof conditions, prior repairs, leak history, hazardous materials, and rooftop equipment; confirm the roof is safe for foot traffic; and provide a designated on-site contact at the scheduled time. If ReDry arrives on site and finds materially different conditions, such as a significantly larger roof area or dangerous access, ReDry may decline the inspection or adjust the Scan Fee."],
+  ["Remobilization", "If ReDry cannot complete the scan on the scheduled date because the escort is not available, the roof surface is not dry or is frozen underneath, or the scan area has not been released, ReDry may charge a remobilization fee of $2,500 for each additional trip."],
+  ["Insurance", "Client will give ReDry its certificate of insurance requirements in writing before ReDry mobilizes."],
+  ["Report Delivery", "ReDry will deliver the Report within 72 hours of completing the scan of each roof."],
+  ["Reliance on the Report", "The Report is prepared for Client. No other party may rely on it without ReDry's written consent. There are no third-party beneficiaries of the Job or the Report."],
+  ["Post-Inspection and Reporting Work", "The Scan Fee includes a total of three (3) hours of additional post-inspection and reporting work. Each additional hour is billed at $250 per hour. Before those hours begin to accrue, ReDry will outline the additional work as clearly as possible."],
+  ["Weather", "Scanning requires a roof surface that is dry and not frozen underneath. ReDry may delay or reschedule field work because of unsafe conditions, including inclement weather."],
+  ["Payment", "Fifty percent (50%) of the Scan Fee is due before the inspection. The remaining fifty percent (50%) is due Net 15 from delivery of the Report. Past-due balances accrue interest at 1.5% per month. Scheduling is confirmed on receipt of the first payment."],
+  ["Indemnification", "To the fullest extent permitted by law, Client shall indemnify, defend, and hold harmless ReDry and its officers, employees, and agents from and against any and all claims, lawsuits, demands, damages, losses, and expenses, including reasonable attorneys' fees, brought by any party and arising out of or relating to the Job, except to the extent caused by the sole negligence or willful misconduct of ReDry."],
+  ["Limitation of Liability", "ReDry is not liable for any errors, omissions, or inaccuracies in the findings presented in the Report. ReDry disclaims liability for any direct, indirect, incidental, or consequential damages arising from use of the Report for any purpose beyond its intended informational use. In any event, ReDry's total liability arising out of the Job shall not exceed the fees paid to ReDry for the Job. Use of the Report constitutes acceptance of these conditions and limitations."],
+  ["Order of Precedence", "These Terms govern the Job and control over any conflicting purchase order or subcontract terms unless ReDry signs them."],
+];
+const isContractorTerms = form => (form && form.mriTermsPreset) === "contractor";
+const mriTermsFor = form => isContractorTerms(form) ? MRI_TERMS_CONTRACTOR : MRI_TERMS;
 const blankScanAddress = () => ({address:"",city:"",state:"",zip:"",sf:"",price:""});
 const defaultMriForm = {
   leaseType:"roofmri",
@@ -313,7 +338,7 @@ const defaultMriForm = {
   scanAddresses:[blankScanAddress()],
   roofAccess:"onsite", accessNotes:"", knownHazards:"",
   siteContactName:"", siteContactPhone:"",
-  includeRedryBid:true,
+  includeRedryBid:true, mriTermsPreset:"standard", scopeNotes:"",
   proposalDate: new Date().toISOString().split("T")[0], validDays:"30", taxRate:"",
 };
 const LS_MRI_FORM = "redry_mri_form";
@@ -2069,6 +2094,21 @@ function RoofMRIBuilder({form,setForm,ventMapFile,setVentMapFile,onPDF,onLink,lo
           style={{marginTop:3,width:16,height:16,accentColor:C.orange,flexShrink:0,cursor:"pointer"}}/>
         <span>Offer a ReDry drying bid alongside the report if moisture is found</span>
       </label>
+
+      <SecLabel>Terms</SecLabel>
+      {[["standard","Standard: payment in full before the scan"],
+        ["contractor","Contractor job site: 50% before the scan, 50% on report; 3 hrs post-inspection work included, $250/hr after; no gravimetric readings; client takes cores and owns leaks; client indemnifies, defends and holds ReDry harmless"]].map(([val,label])=>(
+        <label key={val} style={{display:"flex",gap:10,alignItems:"flex-start",marginBottom:8,cursor:"pointer",fontSize:13,lineHeight:1.6,color:"#374151"}}>
+          <input type="radio" name="mriTermsPreset" checked={(form.mriTermsPreset||"standard")===val} onChange={()=>s("mriTermsPreset")(val)}
+            style={{marginTop:3,width:16,height:16,accentColor:C.orange,flexShrink:0,cursor:"pointer"}}/>
+          <span>{label}</span>
+        </label>
+      ))}
+
+      <SecLabel>Scope Notes</SecLabel>
+      <textarea value={form.scopeNotes||""} onChange={e=>s("scopeNotes")(e.target.value)} rows={3}
+        placeholder="Printed under Our Process on the proposal and PDF"
+        style={{width:"100%",padding:"10px 14px",border:`1px solid ${C.border}`,borderRadius:6,fontSize:13,color:C.dark,boxSizing:"border-box",fontFamily:"inherit"}}/>
     </div>
 
     <div style={{display:"flex",gap:12,marginTop:20,flexWrap:"wrap"}}>
@@ -2171,7 +2211,7 @@ function RoofMRIClientView({form, proposalId, imageUrls}) {
           <div style={{fontSize:14,fontWeight:700,color:C.navy,marginBottom:6}}>What happens next</div>
           <p style={{fontSize:13,color:C.gray,lineHeight:1.7,margin:0}}>
             No payment was collected today. <strong style={{color:C.dark}}>You will receive an invoice separately</strong>, and it is
-            due before we get on the roof. Once it is settled we will confirm the scan date against the weather forecast.
+            due before we get on the roof{isContractorTerms(form)?" (50% now, 50% on delivery of the report)":""}. Once it is settled we will confirm the scan date against the weather forecast.
           </p>
         </div>
       </div>
@@ -2216,6 +2256,9 @@ function RoofMRIClientView({form, proposalId, imageUrls}) {
             <strong style={{color:C.navy}}>{i+1}. {head}.</strong>&nbsp;&nbsp;{body}
           </p>
         ))}
+        {String(form.scopeNotes||"").trim() && <p style={{fontSize:14,lineHeight:1.7,color:"#374151",margin:"10px 0",whiteSpace:"pre-line"}}>
+          <strong style={{color:C.navy}}>Scope notes:</strong>&nbsp;&nbsp;{String(form.scopeNotes).trim()}
+        </p>}
 
         {SH(3,"Scope and Investment")}
         <div style={{overflowX:"auto"}}>
@@ -2242,7 +2285,7 @@ function RoofMRIClientView({form, proposalId, imageUrls}) {
             </tbody>
           </table>
         </div>
-        <p style={{fontSize:12,color:C.gray,marginTop:10,lineHeight:1.6}}>Scan fees are flat per roof, based on roof area &mdash; not a per-square-foot rate. Nothing is charged here: once this agreement is signed we invoice separately, and <strong>payment is due before we get on the roof.</strong></p>
+        <p style={{fontSize:12,color:C.gray,marginTop:10,lineHeight:1.6}}>Scan fees are flat per roof, based on roof area &mdash; not a per-square-foot rate. Nothing is charged here: once this agreement is signed we invoice separately, and <strong>{isContractorTerms(form)?"50% is due before we get on the roof and 50% on delivery of the report.":"payment is due before we get on the roof."}</strong></p>
 
         {form.includeRedryBid !== false && <>
           {SH(4,"If the Roof Is Wet")}
@@ -2262,7 +2305,7 @@ function RoofMRIClientView({form, proposalId, imageUrls}) {
         )}
 
         {SH(form.includeRedryBid!==false?6:5,"Terms and Conditions")}
-        {MRI_TERMS.map(([head,body],i)=>(
+        {mriTermsFor(form).map(([head,body],i)=>(
           <p key={head} style={{fontSize:14,lineHeight:1.7,color:"#374151",margin:"10px 0",textAlign:"justify"}}>
             <strong style={{color:C.navy}}>{(form.includeRedryBid!==false?6:5)}.{i+1} {head}.</strong>&nbsp;&nbsp;{body}
           </p>
@@ -2302,7 +2345,7 @@ function RoofMRIClientView({form, proposalId, imageUrls}) {
           {submitting?"Submitting...":"Sign and Accept Agreement"}
         </button>
         <div style={{marginTop:10,fontSize:12,color:C.gray,textAlign:"center",lineHeight:1.6}}>
-          No payment is collected now. We&rsquo;ll email you a copy of the signed agreement and invoice you separately &mdash; payment is due before we get on the roof.
+          No payment is collected now. We&rsquo;ll email you a copy of the signed agreement and invoice you separately &mdash; {isContractorTerms(form)?"50% is due before we get on the roof and 50% on delivery of the report.":"payment is due before we get on the roof."}
         </div>
       </div>
     </div>

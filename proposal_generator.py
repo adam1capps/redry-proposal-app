@@ -18,6 +18,7 @@ from reportlab.platypus.doctemplate import PageTemplate, BaseDocTemplate, Frame
 from datetime import datetime, timedelta
 import os
 import io
+from xml.sax.saxutils import escape as xml_escape
 
 # ── Brand Colors ──
 NAVY = HexColor("#1B2A4A")
@@ -2035,6 +2036,57 @@ MRI_TERMS = [
 ]
 
 
+# Terms for a scan sold to a contractor on a job site (first used for the
+# CentiMark / Meta BLG roofs, Dec 2026). Selected per proposal with
+# config["mriTermsPreset"] = "contractor"; every other value keeps MRI_TERMS.
+# Mirror of static/index.html MRI_TERMS_CONTRACTOR -- change both together.
+MRI_TERMS_CONTRACTOR = [
+    ("Definitions",
+     "\"ReDry\" means ReDry, LLC. \"Client\" means the company named in the TO block of this proposal. \"Owner\" means the owner of the building or project on which the scanned roof sits. \"Job\" means the Roof MRI scan, the Report, and all related work described in this proposal. \"Report\" means the written moisture report ReDry delivers for the Job. \"Scan Fee\" means the fee stated in this proposal for the Job."),
+    ("Scope of Inspection",
+     "The methods used for this inspection do not allow a complete and exhaustive investigation of every condition that may affect the roofing system. The findings are based on moisture levels observed at the time of inspection and are limited to the specific areas tested. The scan covers only the roof areas Client makes available on the scan date. The Scan Fee is fixed and is not reduced for areas Client does not make available."),
+    ("No Diagnostic Claims",
+     "The Report is not a diagnostic tool for structural or other deficiencies in the roofing system and should not be the sole basis for any repair or maintenance decision. ReDry does not claim that the Report identifies every area of moisture or every related concern in the roofing system."),
+    ("Further Testing",
+     "If the Report will be used for repair, renovation, or other decisions, ReDry strongly recommends further evaluation by a qualified professional in moisture diagnostics and roofing systems. That evaluation may include destructive testing or other methods not used in this inspection."),
+    ("Exclusions",
+     "The Job does not include any gravimetric readings. Any core samples must be taken on site by Client."),
+    ("Authorization for Physical Confirmation",
+     "Client authorizes ReDry to make small pin-probe penetrations of the roof membrane at calibration locations to physically confirm subsurface moisture, and to seal each penetration with silicone sealant on completion. No cores are cut. Client confirms that these penetrations are permitted under the roof system manufacturer's warranty and the Owner's requirements. Client is responsible for any warranty inspection or repair of those penetrations."),
+    ("Leaks",
+     "Any leaks are solely Client's responsibility to address."),
+    ("Roof Access and Site Conditions",
+     "Client will provide ReDry with its PPE requirements list and a site manager escort for all on-roof work. Client shall provide accurate roof square footage; disclose known roof conditions, prior repairs, leak history, hazardous materials, and rooftop equipment; confirm the roof is safe for foot traffic; and provide a designated on-site contact at the scheduled time. If ReDry arrives on site and finds materially different conditions, such as a significantly larger roof area or dangerous access, ReDry may decline the inspection or adjust the Scan Fee."),
+    ("Remobilization",
+     "If ReDry cannot complete the scan on the scheduled date because the escort is not available, the roof surface is not dry or is frozen underneath, or the scan area has not been released, ReDry may charge a remobilization fee of $2,500 for each additional trip."),
+    ("Insurance",
+     "Client will give ReDry its certificate of insurance requirements in writing before ReDry mobilizes."),
+    ("Report Delivery",
+     "ReDry will deliver the Report within 72 hours of completing the scan of each roof."),
+    ("Reliance on the Report",
+     "The Report is prepared for Client. No other party may rely on it without ReDry's written consent. There are no third-party beneficiaries of the Job or the Report."),
+    ("Post-Inspection and Reporting Work",
+     "The Scan Fee includes a total of three (3) hours of additional post-inspection and reporting work. Each additional hour is billed at $250 per hour. Before those hours begin to accrue, ReDry will outline the additional work as clearly as possible."),
+    ("Weather",
+     "Scanning requires a roof surface that is dry and not frozen underneath. ReDry may delay or reschedule field work because of unsafe conditions, including inclement weather."),
+    ("Payment",
+     "Fifty percent (50%) of the Scan Fee is due before the inspection. The remaining fifty percent (50%) is due Net 15 from delivery of the Report. Past-due balances accrue interest at 1.5% per month. Scheduling is confirmed on receipt of the first payment."),
+    ("Indemnification",
+     "To the fullest extent permitted by law, Client shall indemnify, defend, and hold harmless ReDry and its officers, employees, and agents from and against any and all claims, lawsuits, demands, damages, losses, and expenses, including reasonable attorneys' fees, brought by any party and arising out of or relating to the Job, except to the extent caused by the sole negligence or willful misconduct of ReDry."),
+    ("Limitation of Liability",
+     "ReDry is not liable for any errors, omissions, or inaccuracies in the findings presented in the Report. ReDry disclaims liability for any direct, indirect, incidental, or consequential damages arising from use of the Report for any purpose beyond its intended informational use. In any event, ReDry's total liability arising out of the Job shall not exceed the fees paid to ReDry for the Job. Use of the Report constitutes acceptance of these conditions and limitations."),
+    ("Order of Precedence",
+     "These Terms govern the Job and control over any conflicting purchase order or subcontract terms unless ReDry signs them."),
+]
+
+
+def mri_terms_for(config):
+    """The terms list a Roof MRI proposal prints, chosen by mriTermsPreset."""
+    if str((config or {}).get("mriTermsPreset", "") or "") == "contractor":
+        return MRI_TERMS_CONTRACTOR
+    return MRI_TERMS
+
+
 def _mri_pdf_lines(config):
     """Per-address pricing lines. Mirrors server.mri_totals so the PDF and the
     app can never disagree about the money."""
@@ -2159,6 +2211,14 @@ def _mri_build(config, logo_path, image_paths, client_facing):
         story.append(Spacer(1, 4))
     story.append(Spacer(1, 8))
 
+    # Free-text scope notes (e.g. "we will scan as much as we are allowed to").
+    # Printed in both the full and client-facing versions.
+    scope_notes = str(config.get("scopeNotes", "") or "").strip()
+    if scope_notes:
+        story.append(Paragraph(
+            "<b>Scope notes:</b> " + xml_escape(scope_notes).replace("\n", "<br/>"), style_body))
+        story.append(Spacer(1, 10))
+
     # 3. Scope / pricing
     if not client_facing:
         story.append(Paragraph("3. Scope and Investment", style_section_head))
@@ -2184,9 +2244,12 @@ def _mri_build(config, logo_path, image_paths, client_facing):
             ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
         ]))
         story.append(t); story.append(Spacer(1, 6))
+        pay_line = ("50% is due prior to the inspection and 50% on delivery of the report."
+                    if str(config.get("mriTermsPreset", "") or "") == "contractor"
+                    else "Payment is due prior to the inspection.")
         story.append(Paragraph(
             "Scan fees are flat per roof, based on roof area &mdash; not a per-square-foot rate. "
-            "Payment is due prior to the inspection.", style_small))
+            + pay_line, style_small))
         story.append(Spacer(1, 10))
 
     # 4. Drying option
@@ -2224,7 +2287,7 @@ def _mri_build(config, logo_path, image_paths, client_facing):
     story.append(PageBreak())
     story.append(Paragraph("Terms and Conditions", style_section_head))
     story.append(orange_rule()); story.append(Spacer(1, 6))
-    for head, body in MRI_TERMS:
+    for head, body in mri_terms_for(config):
         story.append(Paragraph(f"<b>{head}.</b> {body}", style_body))
         story.append(Spacer(1, 4))
 
