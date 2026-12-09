@@ -2041,34 +2041,34 @@ MRI_TERMS = [
 # config["mriTermsPreset"] = "contractor"; every other value keeps MRI_TERMS.
 # Mirror of static/index.html MRI_TERMS_CONTRACTOR -- change both together.
 MRI_TERMS_CONTRACTOR = [
-    MRI_TERMS[0],  # Scope of Inspection
-    MRI_TERMS[1],  # No Diagnostic Claims
-    MRI_TERMS[2],  # Recommendation for Further Testing
+    ("Definitions",
+     "\"ReDry\" means ReDry, LLC. \"Client\" means the company named in the TO block of this proposal. \"Owner\" means the owner of the building or project on which the scanned roof sits. \"Job\" means the Roof MRI scan, the Report, and all related work described in this proposal. \"Report\" means the written moisture report ReDry delivers for the Job. \"Scan Fee\" means the fee stated in this proposal for the Job."),
+    ("Scope of Inspection",
+     "The methods used for this inspection do not allow a complete and exhaustive investigation of every condition that may affect the roofing system. The findings are based on moisture levels observed at the time of inspection and are limited to the specific areas tested."),
+    ("No Diagnostic Claims",
+     "The Report is not a diagnostic tool for structural or other deficiencies in the roofing system and should not be the sole basis for any repair or maintenance decision. ReDry does not claim that the Report identifies every area of moisture or every related concern in the roofing system."),
+    ("Further Testing",
+     "If the Report will be used for repair, renovation, or other decisions, ReDry strongly recommends further evaluation by a qualified professional in moisture diagnostics and roofing systems. That evaluation may include destructive testing or other methods not used in this inspection."),
     ("Exclusions",
-     "This proposal does not include any gravimetric readings. Any core samples must be taken on site by "
-     "Client."),
-    MRI_TERMS[3],  # Authorization for Physical Confirmation
+     "The Job does not include any gravimetric readings. Any core samples must be taken on site by Client."),
+    ("Authorization for Physical Confirmation",
+     "Client authorizes ReDry to make small pin-probe penetrations of the roof membrane at calibration locations to physically confirm subsurface moisture, and to seal each penetration with silicone sealant on completion. No cores are cut. Client confirms that these penetrations are permitted under the roof system manufacturer's warranty and the Owner's requirements. Client is responsible for any warranty inspection or repair of those penetrations."),
     ("Leaks",
-     "Any leaks are solely Client&#39;s responsibility to address."),
+     "Any leaks are solely Client's responsibility to address."),
     ("Roof Access and Site Conditions",
-     "Client will provide ReDry with its PPE requirements list and a site manager escort for on-roof work. "
-     + MRI_TERMS[4][1]),
-    MRI_TERMS[5],  # Report Delivery
+     "Client will provide ReDry with its PPE requirements list and a site manager escort for all on-roof work. Client shall provide accurate roof square footage; disclose known roof conditions, prior repairs, leak history, hazardous materials, and rooftop equipment; confirm the roof is safe for foot traffic; and provide a designated on-site contact at the scheduled time. If ReDry arrives on site and finds materially different conditions, such as a significantly larger roof area or dangerous access, ReDry may decline the inspection or adjust the Scan Fee."),
+    ("Report Delivery",
+     "ReDry will deliver the Report within 72 hours of completing the scan."),
     ("Post-Inspection and Reporting Work",
-     "The scan fee includes a total of three (3) hours of additional post-inspection and reporting work. "
-     "Each hour after that will be billed at $250 per hour. ReDry will outline that additional work as best "
-     "as possible before those hours begin to accrue."),
+     "The Scan Fee includes a total of three (3) hours of additional post-inspection and reporting work. Each additional hour is billed at $250 per hour. Before those hours begin to accrue, ReDry will outline the additional work as clearly as possible."),
     ("Weather",
-     "Scanning requires a roof surface that is dry and not frozen underneath. ReDry may delay or reschedule "
-     "field activities due to unsafe conditions, including inclement weather."),
+     "Scanning requires a roof surface that is dry and not frozen underneath. ReDry may delay or reschedule field work because of unsafe conditions, including inclement weather."),
     ("Payment",
-     "50% of the scan fee is due prior to the inspection, and the remaining 50% is due on delivery of the "
-     "report. Scheduling is confirmed on receipt of the first payment."),
+     "Fifty percent (50%) of the Scan Fee is due before the inspection. The remaining fifty percent (50%) is due on delivery of the Report. Scheduling is confirmed on receipt of the first payment."),
     ("Indemnification",
-     "Client shall indemnify, defend, and hold harmless ReDry LLC from and against any and all claims, "
-     "lawsuits, demands, damages, losses, and expenses brought by any party arising out of or relating to "
-     "this job."),
-    MRI_TERMS[8],  # Limitation of Liability
+     "To the fullest extent permitted by law, Client shall indemnify, defend, and hold harmless ReDry and its officers, employees, and agents from and against any and all claims, lawsuits, demands, damages, losses, and expenses, including reasonable attorneys' fees, brought by any party and arising out of or relating to the Job, except to the extent caused by the sole negligence or willful misconduct of ReDry."),
+    ("Limitation of Liability",
+     "ReDry is not liable for any errors, omissions, or inaccuracies in the findings presented in the Report. ReDry disclaims liability for any direct, indirect, incidental, or consequential damages arising from use of the Report for any purpose beyond its intended informational use. In any event, ReDry's total liability arising out of the Job shall not exceed the fees paid to ReDry for the Job. Use of the Report constitutes acceptance of these conditions and limitations."),
 ]
 
 

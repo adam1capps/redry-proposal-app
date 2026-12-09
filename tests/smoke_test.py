@@ -251,7 +251,7 @@ check("PDF generator uses Physical Hydrology Detection",
 check("PDF terms carry the 72-hour commitment",
       any("72 hours" in body for _h, body in _pg.MRI_TERMS))
 _ct = dict(_pg.mri_terms_for({"mriTermsPreset": "contractor"}))
-check("Contractor terms carry 50/50 payment", "50% of the scan fee" in _ct.get("Payment", ""))
+check("Contractor terms carry 50/50 payment", "Fifty percent (50%) of the Scan Fee" in _ct.get("Payment", ""))
 check("Contractor terms carry indemnity", "indemnify, defend, and hold harmless" in _ct.get("Indemnification", ""))
 check("Contractor terms carry $250/hr after 3 hrs",
       "three (3) hours" in _ct.get("Post-Inspection and Reporting Work", "")
