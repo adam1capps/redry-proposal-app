@@ -2058,7 +2058,7 @@ MRI_TERMS_CONTRACTOR = [
     ("Roof Access and Site Conditions",
      "Client will provide ReDry with its PPE requirements list and a site manager escort for all on-roof work. Client shall provide accurate roof square footage; disclose known roof conditions, prior repairs, leak history, hazardous materials, and rooftop equipment; confirm the roof is safe for foot traffic; and provide a designated on-site contact at the scheduled time. If ReDry arrives on site and finds materially different conditions, such as a significantly larger roof area or dangerous access, ReDry may decline the inspection or adjust the Scan Fee."),
     ("Remobilization",
-     "If ReDry cannot complete the scan on the scheduled date because the escort is not available, the roof surface is not dry or is frozen underneath, or the scan area has not been released, ReDry may charge a remobilization fee of $[AMOUNT] for each additional trip."),
+     "If ReDry cannot complete the scan on the scheduled date because the escort is not available, the roof surface is not dry or is frozen underneath, or the scan area has not been released, ReDry may charge a remobilization fee of $2,500 for each additional trip."),
     ("Insurance",
      "Client will give ReDry its certificate of insurance requirements in writing before ReDry mobilizes."),
     ("Report Delivery",
