@@ -882,6 +882,7 @@ ALLOWED_CONFIG_KEYS = frozenset({
     # (same precedent as customOptionPayments).
     "scanAddresses", "roofAccess", "accessNotes", "knownHazards",
     "siteContactName", "siteContactPhone", "reportDays", "includeRedryBid",
+    "mriTermsPreset", "scopeNotes",
     # round-trip metadata
     "_proposalId",
 })
@@ -1177,7 +1178,7 @@ def send_proposal(pid):
                 <tr><td style="padding:8px 12px;font-size:14px;font-weight:700;color:#1B2A4A;border-top:2px solid #E2E8F0">Total ({_t["totalSF"]:,.0f} SF)</td><td style="padding:8px 12px;font-size:14px;font-weight:700;color:#1B2A4A;text-align:right;border-top:2px solid #E2E8F0">{fc(grand_total)}</td></tr>
               </table>
             </div>
-            <p style="font-size:13px;line-height:1.7;color:#64748b">Payment is due prior to the inspection &mdash; we invoice separately once the agreement is signed, and schedule the roof visit on receipt.</p>
+            <p style="font-size:13px;line-height:1.7;color:#64748b">{"50% is due prior to the inspection and 50% on delivery of the report. We invoice separately once the agreement is signed, and schedule the roof visit on receipt of the first payment." if str(cfg.get("mriTermsPreset", "") or "") == "contractor" else "Payment is due prior to the inspection &mdash; we invoice separately once the agreement is signed, and schedule the roof visit on receipt."}</p>
             <p style="font-size:14px;line-height:1.7;color:#374151">If the scan finds moisture, drying is an option: on request we will include a ReDry drying proposal alongside your report at no additional cost.</p>
             <div style="margin-top:24px;text-align:center">
               <a href="{proposal_url}" style="display:inline-block;background:#E8943A;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:700;font-size:15px">Review &amp; Sign Proposal</a>

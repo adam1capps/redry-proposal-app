@@ -18,6 +18,7 @@ from reportlab.platypus.doctemplate import PageTemplate, BaseDocTemplate, Frame
 from datetime import datetime, timedelta
 import os
 import io
+from xml.sax.saxutils import escape as xml_escape
 
 # ── Brand Colors ──
 NAVY = HexColor("#1B2A4A")
@@ -2035,6 +2036,49 @@ MRI_TERMS = [
 ]
 
 
+# Terms for a scan sold to a contractor on a job site (first used for the
+# CentiMark / Meta BLG roofs, Dec 2026). Selected per proposal with
+# config["mriTermsPreset"] = "contractor"; every other value keeps MRI_TERMS.
+# Mirror of static/index.html MRI_TERMS_CONTRACTOR -- change both together.
+MRI_TERMS_CONTRACTOR = [
+    MRI_TERMS[0],  # Scope of Inspection
+    MRI_TERMS[1],  # No Diagnostic Claims
+    MRI_TERMS[2],  # Recommendation for Further Testing
+    ("Exclusions",
+     "This proposal does not include any gravimetric readings. Any core samples must be taken on site by "
+     "Client."),
+    MRI_TERMS[3],  # Authorization for Physical Confirmation
+    ("Leaks",
+     "Any leaks are solely Client&#39;s responsibility to address."),
+    ("Roof Access and Site Conditions",
+     "Client will provide ReDry with its PPE requirements list and a site manager escort for on-roof work. "
+     + MRI_TERMS[4][1]),
+    MRI_TERMS[5],  # Report Delivery
+    ("Post-Inspection and Reporting Work",
+     "The scan fee includes a total of three (3) hours of additional post-inspection and reporting work. "
+     "Each hour after that will be billed at $250 per hour. ReDry will outline that additional work as best "
+     "as possible before those hours begin to accrue."),
+    ("Weather",
+     "Scanning requires a roof surface that is dry and not frozen underneath. ReDry may delay or reschedule "
+     "field activities due to unsafe conditions, including inclement weather."),
+    ("Payment",
+     "50% of the scan fee is due prior to the inspection, and the remaining 50% is due on delivery of the "
+     "report. Scheduling is confirmed on receipt of the first payment."),
+    ("Indemnification",
+     "Client shall indemnify, defend, and hold harmless ReDry LLC from and against any and all claims, "
+     "lawsuits, demands, damages, losses, and expenses brought by any party arising out of or relating to "
+     "this job."),
+    MRI_TERMS[8],  # Limitation of Liability
+]
+
+
+def mri_terms_for(config):
+    """The terms list a Roof MRI proposal prints, chosen by mriTermsPreset."""
+    if str((config or {}).get("mriTermsPreset", "") or "") == "contractor":
+        return MRI_TERMS_CONTRACTOR
+    return MRI_TERMS
+
+
 def _mri_pdf_lines(config):
     """Per-address pricing lines. Mirrors server.mri_totals so the PDF and the
     app can never disagree about the money."""
@@ -2159,6 +2203,14 @@ def _mri_build(config, logo_path, image_paths, client_facing):
         story.append(Spacer(1, 4))
     story.append(Spacer(1, 8))
 
+    # Free-text scope notes (e.g. "we will scan as much as we are allowed to").
+    # Printed in both the full and client-facing versions.
+    scope_notes = str(config.get("scopeNotes", "") or "").strip()
+    if scope_notes:
+        story.append(Paragraph(
+            "<b>Scope notes:</b> " + xml_escape(scope_notes).replace("\n", "<br/>"), style_body))
+        story.append(Spacer(1, 10))
+
     # 3. Scope / pricing
     if not client_facing:
         story.append(Paragraph("3. Scope and Investment", style_section_head))
@@ -2184,9 +2236,12 @@ def _mri_build(config, logo_path, image_paths, client_facing):
             ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
         ]))
         story.append(t); story.append(Spacer(1, 6))
+        pay_line = ("50% is due prior to the inspection and 50% on delivery of the report."
+                    if str(config.get("mriTermsPreset", "") or "") == "contractor"
+                    else "Payment is due prior to the inspection.")
         story.append(Paragraph(
             "Scan fees are flat per roof, based on roof area &mdash; not a per-square-foot rate. "
-            "Payment is due prior to the inspection.", style_small))
+            + pay_line, style_small))
         story.append(Spacer(1, 10))
 
     # 4. Drying option
@@ -2224,7 +2279,7 @@ def _mri_build(config, logo_path, image_paths, client_facing):
     story.append(PageBreak())
     story.append(Paragraph("Terms and Conditions", style_section_head))
     story.append(orange_rule()); story.append(Spacer(1, 6))
-    for head, body in MRI_TERMS:
+    for head, body in mri_terms_for(config):
         story.append(Paragraph(f"<b>{head}.</b> {body}", style_body))
         story.append(Spacer(1, 4))
 
